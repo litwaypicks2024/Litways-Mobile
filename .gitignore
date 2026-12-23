@@ -47,3 +47,7 @@ assets/design-inspo
 # local secrets & tooling
 .env
 .mcp.json
+
+# signing credentials (contain passwords)
+credentials.json
+*.cer
