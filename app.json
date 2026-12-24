@@ -12,7 +12,8 @@
       "bundleIdentifier": "com.litways.mobile",
       "infoPlist": {
         "NSFaceIDUsageDescription": "Litway Picks uses Face ID so you can sign in quickly and securely.",
-        "NSLocalNetworkUsageDescription": "Litway Picks uses the local network to connect to development tools."
+        "NSLocalNetworkUsageDescription": "Litway Picks uses the local network to connect to development tools.",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
