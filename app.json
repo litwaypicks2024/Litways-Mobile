@@ -8,7 +8,7 @@
     "scheme": "litwaypicks",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true,
+      "supportsTablet": false,
       "bundleIdentifier": "com.litways.mobile",
       "infoPlist": {
         "NSFaceIDUsageDescription": "Litway Picks uses Face ID so you can sign in quickly and securely.",
