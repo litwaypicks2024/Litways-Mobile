@@ -108,3 +108,29 @@ export async function submitContactForm(payload: {
   if (!res.ok) throw new Error("We couldn't send your message");
   return res.json();
 }
+
+export const accountAPI = {
+  /**
+   * Permanently deletes the signed-in customer's account (Apple guideline
+   * 5.1.1(v)). The web repo's POST /api/account/delete verifies the Bearer
+   * token and runs the same deletion as the website's account page. Past
+   * orders are kept for the store's records but unlinked from the person.
+   */
+  async deleteAccount(): Promise<void> {
+    const headers = await authHeaders();
+    if (!headers.Authorization) throw new ApiError('Please sign in to continue.', 401);
+    let res: Response;
+    try {
+      res = await fetch(`${BASE_URL}/api/account/delete`, { method: 'POST', headers });
+    } catch {
+      throw new Error("We couldn't reach Litway Picks. Check your connection and try again.");
+    }
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new ApiError(
+        (err as any).message ?? "We couldn't delete your account. Please contact us and we'll help.",
+        res.status
+      );
+    }
+  },
+};

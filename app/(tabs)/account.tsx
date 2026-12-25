@@ -31,6 +31,7 @@ export default function AccountScreen() {
   const user = useAuthStore((s) => s.user);
   const profile = useAuthStore((s) => s.profile);
   const signOut = useAuthStore((s) => s.signOut);
+  const deleteAccount = useAuthStore((s) => s.deleteAccount);
   const syncFailed = useCartStore((s) => s.syncFailed);
   const favoriteCount = useWishlistStore((s) => s.items.length);
   const unread = useUnreadCount();
@@ -52,6 +53,31 @@ export default function AccountScreen() {
       { text: 'Cancel', style: 'cancel' },
       { text: 'Sign out', style: 'destructive', onPress: signOut },
     ]);
+  }
+
+  function handleDeleteAccount() {
+    // Apple guideline 5.1.1(v): accounts made in the app must be deletable in it.
+    alertDialog(
+      'Delete account?',
+      'This permanently deletes your account, saved details, cart and wishlist. You will be signed out and this cannot be undone.\n\nPast orders are kept for our records, as required for returns and accounting.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete account',
+          style: 'destructive',
+          onPress: () => {
+            deleteAccount()
+              .then(() => alertDialog('Account deleted', 'Your Litway Picks account has been deleted.', undefined, 'info'))
+              .catch((e: unknown) =>
+                alertDialog(
+                  "Couldn't delete account",
+                  e instanceof Error ? e.message : "We couldn't delete your account. Please contact us and we'll help."
+                )
+              );
+          },
+        },
+      ]
+    );
   }
 
   const fullName = profile ? `${profile.first_name} ${profile.last_name ?? ''}`.trim() : '';
@@ -166,6 +192,7 @@ export default function AccountScreen() {
         {user && (
           <ListGroup>
             <ListRow icon="log-out-outline" label="Sign out" danger noChevron onPress={handleSignOut} />
+            <ListRow icon="trash-outline" label="Delete account" danger noChevron onPress={handleDeleteAccount} />
           </ListGroup>
         )}
 

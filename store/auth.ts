@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type { Session, User } from '@supabase/supabase-js';
 import type { UserProfile } from '@/types';
 import { supabase } from '@/lib/supabase';
+import { accountAPI } from '@/lib/api';
 import { useCartStore } from '@/store/cart';
 import { useWishlistStore } from '@/store/wishlist';
 
@@ -14,6 +15,8 @@ interface AuthState {
   setProfile: (profile: UserProfile | null) => void;
   fetchProfile: (userId: string) => Promise<void>;
   signOut: () => Promise<void>;
+  /** Permanently deletes the account on the server, then clears local state. Throws on failure. */
+  deleteAccount: () => Promise<void>;
 }
 
 export const useAuthStore = create<AuthState>((set) => ({
@@ -78,5 +81,19 @@ export const useAuthStore = create<AuthState>((set) => ({
     // sign-in on this device reassigns it (upsert onConflict: 'token' in
     // lib/notifications.ts), and an orphaned row in the meantime is harmless
     // — it's own-row RLS-protected and simply unreachable until reassigned.
+  },
+
+  deleteAccount: async () => {
+    // Throws if the server refuses; nothing local changes in that case.
+    await accountAPI.deleteAccount();
+    // The account (and its server cart, wishlist and push tokens) is gone, so
+    // there is nothing to flush: just drop pending writes and local state.
+    useCartStore.getState().cancelSync();
+    // 'local' scope: the session's user no longer exists, so a global
+    // sign-out request would fail. This only clears the stored session.
+    await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+    set({ session: null, user: null, profile: null });
+    useCartStore.getState().clearCart();
+    useWishlistStore.getState().clear();
   },
 }));
